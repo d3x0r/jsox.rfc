@@ -21,26 +21,26 @@ be encoded.
        This document defines the JSOX grammar and registers the media type
 "application/jsox". 
     ' name="description">
-<meta content="xml2rfc 3.34.0" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="JSON" name="keyword">
 <meta content="serialization" name="keyword">
 <meta content="data interchange" name="keyword">
 <meta content="media type" name="keyword">
 <meta content="draft-buckeyne-jsox-format-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.0
-    Python 3.14.7
-    ConfigArgParse 1.7.5
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.1
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
     lxml 6.1.1
     natsort 8.4.0
-    platformdirs 4.11.5
+    platformdirs 4.14.7
     pycountry 24.6.1
     PyYAML 6.0.3
     requests 2.33.1
-    wcwidth 0.8.2
+    wcwidth 0.9.4
 -->
 <link href="draft-buckeyne-jsox-format.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1041,7 +1041,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1056,11 +1056,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">JSOX</td>
-<td class="right">August 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Buckeyne</td>
-<td class="center">Expires 4 March 2027</td>
+<td class="center">Expires 4 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1073,12 +1073,12 @@ svg {
 <dd class="internet-draft">draft-buckeyne-jsox-format-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-08-31" class="published">31 August 2026</time>
+<time datetime="2026-12-01" class="published">1 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-03-04">4 March 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-04">4 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1135,7 +1135,7 @@ be encoded.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 4 March 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 4 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1811,26 +1811,40 @@ followed by one or more digits.<a href="#section-7-6" class="pilcrow">¶</a></p>
 <p id="section-7-7">Unlike JSON, leading zeros are permitted in a decimal number and do not
 change its value: <code>0123</code> denotes 123.  A base other than 10 <span class="bcp14">MUST</span> be
 selected with an explicit radix prefix.<a href="#section-7-7" class="pilcrow">¶</a></p>
-<p id="section-7-8">Earlier descriptions of JSOX followed C in reading a leading zero as
+<p id="section-7-8">This follows from treating JSOX as a data format rather than as source
+code.  The convention that a leading zero selects octal belongs to the
+lexers of programming languages such as C.  Routines that convert text
+to a number, which is what a parser of a data format is, uniformly
+read a leading zero as an ordinary decimal digit: <code>Number("0123")</code> and
+<code>parseInt("0123", 10)</code> in ECMAScript, <code>strtol(s, 0, 10)</code> and
+<code>strtod()</code> in C, and <code>int("0123")</code> in Python all yield 123.  JSOX
+therefore has a single rule for numeric tokens: a token denotes the
+value the ECMAScript <code>Number()</code> constructor gives it.  <code>Number()</code>
+accepts the <code>0x</code>, <code>0o</code>, and <code>0b</code> prefixes and has never accepted a bare
+leading zero as octal.  The only departures from that rule in this
+document are the readability extensions defined here: the underscore
+separator, a bare leading or trailing decimal point, the <code>n</code> suffix,
+and dates.<a href="#section-7-8" class="pilcrow">¶</a></p>
+<p id="section-7-9">Earlier descriptions of JSOX followed C in reading a leading zero as
 selecting octal, so that <code>0123</code> denoted 83.  That reading is
 deprecated.  Implementations <span class="bcp14">MUST NOT</span> interpret a leading zero as
 selecting octal, and <span class="bcp14">MUST</span> use the <code>0o</code> prefix to write an octal
 number.  Generators <span class="bcp14">SHOULD</span> avoid emitting a leading zero at all, since
-a reader familiar with C may misread it.<a href="#section-7-8" class="pilcrow">¶</a></p>
-<p id="section-7-9">Only one sign may appear, and it <span class="bcp14">MUST</span> be the first character.  A
-sequence such as <code>----123</code> is an error.<a href="#section-7-9" class="pilcrow">¶</a></p>
-<p id="section-7-10">An underscore (<code>_</code>) <span class="bcp14">MAY</span> appear anywhere within a number, including
+a reader familiar with C may misread it.<a href="#section-7-9" class="pilcrow">¶</a></p>
+<p id="section-7-10">Only one sign may appear, and it <span class="bcp14">MUST</span> be the first character.  A
+sequence such as <code>----123</code> is an error.<a href="#section-7-10" class="pilcrow">¶</a></p>
+<p id="section-7-11">An underscore (<code>_</code>) <span class="bcp14">MAY</span> appear anywhere within a number, including
 before or after the decimal point and at the end.  It is treated as a
 zero-width separator: it is not stored and does not modify the value.
 <code>1_000_000</code> and <code>1000000</code> denote the same number.  Note that a leading
-underscore does not begin a number; it begins a string.<a href="#section-7-10" class="pilcrow">¶</a></p>
-<p id="section-7-11"><code>_</code> is the only non-breaking separator a number has.  U+00A0 NO-BREAK
+underscore does not begin a number; it begins a string.<a href="#section-7-11" class="pilcrow">¶</a></p>
+<p id="section-7-12"><code>_</code> is the only non-breaking separator a number has.  U+00A0 NO-BREAK
 SPACE, which joins characters into a single string elsewhere
 (<a href="#nbsp" class="auto internal xref">Section 3.2.1</a>), terminates a number instead: every character of a number is
 below U+0080, so U+00A0 cannot be part of one.  <code>1234&lt;NBSP&gt;</code> is the
 number 1234, and <code>12&lt;NBSP&gt;34</code> is two numbers -- allowed at the top
-level of a stream, and an error in a bounded context (<a href="#adjacency" class="auto internal xref">Section 3.2.2</a>).<a href="#section-7-11" class="pilcrow">¶</a></p>
-<p id="section-7-12">This specification allows implementations to set limits on the range
+level of a stream, and an error in a bounded context (<a href="#adjacency" class="auto internal xref">Section 3.2.2</a>).<a href="#section-7-12" class="pilcrow">¶</a></p>
+<p id="section-7-13">This specification allows implementations to set limits on the range
 and precision of numbers accepted.  Since software that implements IEEE
 754 binary64 (double precision) numbers <span>[<a href="#IEEE754" class="cite xref">IEEE754</a>]</span> is generally
 available and widely used, good interoperability can be achieved by
@@ -1840,10 +1854,10 @@ numbers within the expected precision.  A JSOX number such as <code>1E400</code>
 or <code>3.141592653589793238462643383279</code> may indicate potential
 interoperability problems, since it suggests that the software that
 created it expects receiving software to have greater capabilities for
-numeric magnitude and precision than is widely available.<a href="#section-7-12" class="pilcrow">¶</a></p>
-<p id="section-7-13">Note that when such software is used, numbers that are integers and are
+numeric magnitude and precision than is widely available.<a href="#section-7-13" class="pilcrow">¶</a></p>
+<p id="section-7-14">Note that when such software is used, numbers that are integers and are
 in the range <code>[-(2**53)+1, (2**53)-1]</code> are interoperable in the
-sense that implementations will agree exactly on their numeric values.<a href="#section-7-13" class="pilcrow">¶</a></p>
+sense that implementations will agree exactly on their numeric values.<a href="#section-7-14" class="pilcrow">¶</a></p>
 <div id="arbitrary-precision-integers">
 <section id="section-7.1">
         <h3 id="name-arbitrary-precision-integer">

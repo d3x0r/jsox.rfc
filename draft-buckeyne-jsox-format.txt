@@ -4,8 +4,8 @@
 
 Network Working Group                                        J. Buckeyne
 Internet-Draft                                               Independent
-Intended status: Informational                            31 August 2026
-Expires: 4 March 2027
+Intended status: Informational                           1 December 2026
+Expires: 4 June 2027
 
 
      The JavaScript Object eXchange (JSOX) Data Interchange Format
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 4 March 2027.
+   This Internet-Draft will expire on 4 June 2027.
 
 Copyright Notice
 
@@ -601,6 +601,21 @@ Table of Contents
    Unlike JSON, leading zeros are permitted in a decimal number and do
    not change its value: 0123 denotes 123.  A base other than 10 MUST be
    selected with an explicit radix prefix.
+
+   This follows from treating JSOX as a data format rather than as
+   source code.  The convention that a leading zero selects octal
+   belongs to the lexers of programming languages such as C.  Routines
+   that convert text to a number, which is what a parser of a data
+   format is, uniformly read a leading zero as an ordinary decimal
+   digit: Number("0123") and parseInt("0123", 10) in ECMAScript,
+   strtol(s, 0, 10) and strtod() in C, and int("0123") in Python all
+   yield 123.  JSOX therefore has a single rule for numeric tokens: a
+   token denotes the value the ECMAScript Number() constructor gives it.
+   Number() accepts the 0x, 0o, and 0b prefixes and has never accepted a
+   bare leading zero as octal.  The only departures from that rule in
+   this document are the readability extensions defined here: the
+   underscore separator, a bare leading or trailing decimal point, the n
+   suffix, and dates.
 
    Earlier descriptions of JSOX followed C in reading a leading zero as
    selecting octal, so that 0123 denoted 83.  That reading is
